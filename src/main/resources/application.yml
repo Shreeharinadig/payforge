@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: payforge
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+payforge:
+  bank:
+    decline-above-minor: 10000000   # INR 1,00,000.00
+    timeout-amount-minor: 99999     # INR 999.99 simulates "no answer"
