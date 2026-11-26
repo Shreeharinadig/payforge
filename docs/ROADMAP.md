@@ -1,0 +1,23 @@
+# Roadmap
+
+| Stage | Done when |
+|---|---|
+| 1. Core application | Orders, payments, refunds and ledger work |
+| 2. Secure and test | First version worth showing recruiters |
+| 3. Reliability | Safe retries, concurrent refunds, settlements |
+| 4. Ship it | Containers, then a live demo |
+| 5. AI | Read-only merchant assistant |
+| 6. Distributed system | Services communicate and recover from failures |
+| 7. Kubernetes | Local deployment, then GKE |
+| 8. Reactive | Live payment status service |
+
+Tests are written from step 1.
+
+## Stage 1 steps
+- [x] 1. Spring basics: project, beans, dependency injection, simulated bank
+- [ ] 2. Web layer: merchant API, DTOs, validation, errors, response format
+- [ ] 3. Persistence: PostgreSQL, JPA, Flyway, orders, pagination
+- [ ] 4. Payments, refunds, ledger, idempotency, relationships, N+1
+- [ ] 5. Production features: auditing, RestClient, logging, Actuator, Swagger, DevTools
+
+Flyway is added early so the schema is versioned from the start.
