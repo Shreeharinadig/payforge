@@ -17,7 +17,7 @@ service, repository and entities. This keeps a later split into services possibl
 ## Data model
 | Table | Key columns |
 |-------|-------------|
-| merchant | id, name, email (unique), created_at |
+| merchant | id, name, email (unique), settlement_currency, created_at |
 | orders | id, merchant_id, amount_minor, currency, status, receipt, version |
 | payment | id, order_id, amount_minor, method, status, bank_reference, version |
 | refund | id, payment_id, amount_minor, status |
@@ -29,7 +29,8 @@ service, repository and entities. This keeps a later split into services possibl
 | Method and path | Purpose |
 |---|---|
 | POST /api/v1/merchants | Register a merchant |
-| GET /api/v1/merchants/{id} | View a merchant |
+| GET /api/v1/merchants, /merchants/{id} | List (filter by name) or view merchants |
+| PUT, PATCH, DELETE /api/v1/merchants/{id} | Replace, partly update or delete |
 | POST /api/v1/orders | Create an order |
 | GET /api/v1/orders, /orders/{id} | List or view orders |
 | POST /api/v1/orders/{id}/payments | Pay for an order |
