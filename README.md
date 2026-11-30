@@ -7,7 +7,8 @@ It does not connect to real banks and is not for real payments.
 
 ## Status
 
-**Stage 1, step 1 of 5.** Project setup and a simulated bank. There are no payment APIs yet.
+**Stage 1, step 2 of 5.** Simulated bank and a merchant API. Merchants are held in memory, so they are
+lost when the app stops. There is no login yet, and there are no payment APIs.
 
 ## Requirements
 
@@ -48,3 +49,4 @@ The fix was verified with `java -jar` and a different folder, not with this exac
 - [Design](docs/DESIGN.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Step 1: Spring basics](docs/steps/01-spring-basics.md)
+- [Step 2: Web layer](docs/steps/02-web-layer.md)
