@@ -3,7 +3,7 @@
 | Stage | Done when |
 |---|---|
 | 1. Core application | Orders, payments, refunds and ledger work |
-| 2. Secure and test | First version worth showing recruiters |
+| 2. Secure and test | First version basic |
 | 3. Reliability | Safe retries, concurrent refunds, settlements |
 | 4. Ship it | Containers, then a live demo |
 | 5. AI | Read-only merchant assistant |
