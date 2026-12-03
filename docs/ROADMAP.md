@@ -16,7 +16,7 @@ Tests are written from step 1.
 ## Stage 1 steps
 - [x] 1. Spring basics: project, beans, dependency injection, simulated bank
 - [x] 2. Web layer: merchant API, DTOs, validation, errors, response format
-- [ ] 3. Persistence: PostgreSQL, JPA, Flyway, orders, pagination
+- [x] 3. Persistence: PostgreSQL, JPA, Flyway, orders, pagination
 - [ ] 4. Payments, refunds, ledger, idempotency, relationships, N+1
 - [ ] 5. Production features: auditing, RestClient, logging, Actuator, Swagger, DevTools
 

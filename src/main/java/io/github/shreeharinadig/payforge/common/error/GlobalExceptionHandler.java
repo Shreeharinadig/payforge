@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -34,6 +35,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(DuplicateResourceException.class)
     public ResponseEntity<ApiResponse<Void>> handleDuplicate(DuplicateResourceException ex) {
         return error(HttpStatus.CONFLICT, "DUPLICATE_RESOURCE", ex.getMessage());
+    }
+
+    @ExceptionHandler(ResourceInUseException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInUse(ResourceInUseException ex) {
+        return error(HttpStatus.CONFLICT, "RESOURCE_IN_USE", ex.getMessage());
+    }
+
+    /** Another request saved the same row first (see {@code @Version}). */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ApiResponse<Void>> handleConcurrentUpdate(OptimisticLockingFailureException ex) {
+        return error(HttpStatus.CONFLICT, "CONCURRENT_UPDATE",
+                "The data was changed by another request. Read it again and retry");
     }
 
     /** Anything unexpected: log the details for us, tell the client nothing internal. */

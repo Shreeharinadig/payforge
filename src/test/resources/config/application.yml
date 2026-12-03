@@ -1,0 +1,7 @@
+# Added on top of the main settings during tests.
+# Tests delete data, so they use a separate database.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/payforge_test
+    username: payforge
+    password: payforge_local

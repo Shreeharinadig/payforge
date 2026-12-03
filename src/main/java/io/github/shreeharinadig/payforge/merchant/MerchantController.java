@@ -1,11 +1,14 @@
 package io.github.shreeharinadig.payforge.merchant;
 
+import io.github.shreeharinadig.payforge.common.api.PageRequests;
+import io.github.shreeharinadig.payforge.common.api.PageResponse;
 import io.github.shreeharinadig.payforge.merchant.dto.MerchantPatchRequest;
 import io.github.shreeharinadig.payforge.merchant.dto.MerchantRequest;
 import io.github.shreeharinadig.payforge.merchant.dto.MerchantResponse;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.net.URI;
-import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -52,8 +55,12 @@ public class MerchantController {
     }
 
     @GetMapping
-    public List<MerchantResponse> list(@RequestParam(required = false) String name) {
-        return service.list(name).stream().map(MerchantResponse::from).toList();
+    public PageResponse<MerchantResponse> list(
+            @RequestParam(required = false) String name,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(PageRequests.MAX_PAGE) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(PageRequests.MAX_SIZE) int size) {
+        return PageResponse.from(
+                service.list(name, PageRequests.newestFirst(page, size)), MerchantResponse::from);
     }
 
     @PutMapping("/{id}")

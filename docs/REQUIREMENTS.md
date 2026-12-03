@@ -28,7 +28,8 @@ It never connects to a real bank, and never accepts or stores real card or bank 
 | R7 | If the bank's answer is unknown, the payment is not marked failed or successful by guesswork. |
 | R8 | One merchant cannot see another merchant's data (enforced once login exists). |
 
-A rule counts as met only when a test proves it. None is implemented yet.
+A rule counts as met only when a test proves it. So far R1 is tested for order amounts only.
+No other rule is implemented yet.
 
 ## Not in stage 1
 Login, Kafka, Redis, microservices, real payment networks, a frontend.

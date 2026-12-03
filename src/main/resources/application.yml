@@ -1,6 +1,18 @@
 spring:
   application:
     name: payforge
+  datasource:
+    # Local development only. The database accepts connections from this machine alone.
+    url: ${PAYFORGE_DB_URL:jdbc:postgresql://localhost:5433/payforge}
+    username: ${PAYFORGE_DB_USER:payforge}
+    password: ${PAYFORGE_DB_PASSWORD:payforge_local}
+  jpa:
+    hibernate:
+      ddl-auto: validate   # Flyway creates the tables; Hibernate only checks they match
+    open-in-view: false    # no database work while the response is being written
+  jackson:
+    deserialization:
+      accept-float-as-int: false   # reject 10.5 paise instead of silently cutting it to 10
 
 server:
   port: ${SERVER_PORT:8080}
