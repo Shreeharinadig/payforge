@@ -7,15 +7,21 @@ It does not connect to real banks and is not for real payments.
 
 ## Status
 
-**Stage 1, step 2 of 5.** Simulated bank and a merchant API. Merchants are held in memory, so they are
-lost when the app stops. There is no login yet, and there are no payment APIs.
+**Stage 1, step 3 of 5.** Simulated bank, merchant API and order API, stored in PostgreSQL.
+There is no login yet, and there are no payment APIs.
 
 ## Requirements
 
 - JDK 21 or newer (developed on JDK 22, compiled for Java 21)
-- No database or Docker needed yet
+- Docker Desktop, for PostgreSQL (port 5433 on this machine only)
 
 ## Run (PowerShell)
+
+Start the database (needed for the app and the tests):
+
+```powershell
+docker compose up -d --wait
+```
 
 Run the tests:
 
@@ -50,3 +56,4 @@ The fix was verified with `java -jar` and a different folder, not with this exac
 - [Roadmap](docs/ROADMAP.md)
 - [Step 1: Spring basics](docs/steps/01-spring-basics.md)
 - [Step 2: Web layer](docs/steps/02-web-layer.md)
+- [Step 3: Persistence](docs/steps/03-persistence.md)

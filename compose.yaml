@@ -1,0 +1,23 @@
+# PayForge's own PostgreSQL for local development. Pretend data only.
+name: payforge
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: payforge
+      POSTGRES_USER: payforge
+      POSTGRES_PASSWORD: payforge_local   # local development value, not a secret
+    ports:
+      - "127.0.0.1:5433:5432"             # 5432 is often taken; reachable from this machine only
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/create-test-database.sql:/docker-entrypoint-initdb.d/create-test-database.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U payforge -d payforge_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-data:

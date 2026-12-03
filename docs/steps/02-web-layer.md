@@ -1,5 +1,8 @@
 # Step 2: Web layer (course module 2)
 
+> Step 3 replaced the in-memory storage. `InMemoryMerchantRepository` and its tests no longer
+> exist. This page describes the code as it was at step 2.
+
 ## What we built
 A merchant API: create, view, list, replace, partly update and delete. It validates input and
 returns one response shape. Data is **held in memory** and lost on restart. There is **no login**,

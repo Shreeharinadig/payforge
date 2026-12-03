@@ -20,6 +20,7 @@ Payment gateway simulator. Learning and portfolio project. Read `README.md` and
 - Commit or push only when the owner asks.
 
 ## Commands
+- `docker compose up -d --wait` first: the app and tests need PostgreSQL on port 5433.
 - `.\mvnw.cmd test`
 - `.\mvnw.cmd spring-boot:run`
 - Loopback startup error: see README.
