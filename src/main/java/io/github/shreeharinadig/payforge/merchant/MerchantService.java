@@ -1,17 +1,23 @@
 package io.github.shreeharinadig.payforge.merchant;
 
+import io.github.shreeharinadig.payforge.common.error.DatabaseConstraints;
+import io.github.shreeharinadig.payforge.common.error.DuplicateResourceException;
+import io.github.shreeharinadig.payforge.common.error.ResourceInUseException;
 import io.github.shreeharinadig.payforge.common.error.ResourceNotFoundException;
 import io.github.shreeharinadig.payforge.merchant.dto.MerchantPatchRequest;
 import io.github.shreeharinadig.payforge.merchant.dto.MerchantRequest;
-import java.time.Instant;
-import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /** Business logic. It knows nothing about HTTP. */
 @Service
+@Transactional(readOnly = true) // the default for this class; methods that write override it
 public class MerchantService {
 
     private final MerchantRepository repository;
@@ -20,10 +26,13 @@ public class MerchantService {
         this.repository = repository;
     }
 
+    @Transactional
     public Merchant create(MerchantRequest request) {
-        Merchant merchant = new Merchant(UUID.randomUUID(), request.name(),
-                normaliseEmail(request.email()), request.settlementCurrency(), Instant.now());
-        return repository.create(merchant);
+        Merchant merchant = new Merchant(request.name(),
+                normaliseEmail(request.email()), request.settlementCurrency());
+        repository.save(merchant);
+        flushChecked();
+        return merchant;
     }
 
     public Merchant get(UUID id) {
@@ -31,30 +40,55 @@ public class MerchantService {
     }
 
     /** @param nameFilter optional text that the name must contain, ignoring case */
-    public List<Merchant> list(String nameFilter) {
-        String wanted = nameFilter == null ? "" : nameFilter.strip().toLowerCase(Locale.ROOT);
-        return repository.findAll().stream()
-                .filter(merchant -> merchant.name().toLowerCase(Locale.ROOT).contains(wanted))
-                .toList();
+    public Page<Merchant> list(String nameFilter, Pageable pageable) {
+        String wanted = nameFilter == null ? "" : nameFilter.strip();
+        return repository.findByNameContainingIgnoreCase(wanted, pageable);
     }
 
+    @Transactional
     public Merchant replace(UUID id, MerchantRequest request) {
-        return repository.update(id, current -> current.withDetails(
-                        request.name(), normaliseEmail(request.email()), request.settlementCurrency()))
-                .orElseThrow(() -> notFound(id));
+        Merchant merchant = get(id);
+        merchant.changeDetails(request.name(),
+                normaliseEmail(request.email()), request.settlementCurrency());
+        // No save() call: Hibernate notices the change to a loaded entity ("dirty checking").
+        flushChecked();
+        return merchant;
     }
 
+    @Transactional
     public Merchant patch(UUID id, MerchantPatchRequest request) {
-        return repository.update(id, current -> current.withDetails(
-                        Objects.requireNonNullElse(request.name(), current.name()),
-                        request.email() == null ? current.email() : normaliseEmail(request.email()),
-                        Objects.requireNonNullElse(request.settlementCurrency(), current.settlementCurrency())))
-                .orElseThrow(() -> notFound(id));
+        Merchant merchant = get(id);
+        merchant.changeDetails(
+                Objects.requireNonNullElse(request.name(), merchant.name()),
+                request.email() == null ? merchant.email() : normaliseEmail(request.email()),
+                Objects.requireNonNullElse(request.settlementCurrency(), merchant.settlementCurrency()));
+        flushChecked();
+        return merchant;
     }
 
+    @Transactional
     public void delete(UUID id) {
-        if (!repository.deleteById(id)) {
-            throw notFound(id);
+        repository.delete(get(id));
+        try {
+            repository.flush();
+        } catch (DataIntegrityViolationException ex) {
+            if (DatabaseConstraints.isViolationOf(ex, "fk_orders_merchant")) {
+                throw new ResourceInUseException("A merchant with orders cannot be deleted");
+            }
+            throw ex;
+        }
+    }
+
+    // flush() sends the SQL now, so a broken constraint can be handled here
+    // and not later, at commit time.
+    private void flushChecked() {
+        try {
+            repository.flush();
+        } catch (DataIntegrityViolationException ex) {
+            if (DatabaseConstraints.isViolationOf(ex, "uq_merchant_email")) {
+                throw new DuplicateResourceException("A merchant with this email already exists");
+            }
+            throw ex;
         }
     }
 

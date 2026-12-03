@@ -14,19 +14,22 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import io.github.shreeharinadig.payforge.TestDatabase;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
  * Sends requests through Spring MVC, the service and the repository. MockMvc does this
- * without a real server. Tests share one in-memory store, so each uses its own data.
+ * without a real server. Needs the PostgreSQL container; each test starts with empty tables.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -36,6 +39,14 @@ class MerchantApiTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @BeforeEach
+    void emptyTables() {
+        TestDatabase.empty(jdbc);
+    }
 
     private static String uniqueEmail() {
         return "m-" + UUID.randomUUID() + "@example.com";
@@ -97,8 +108,8 @@ class MerchantApiTest {
 
         mvc.perform(get(URL).param("name", "zEBRA"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data", hasSize(1)))
-                .andExpect(jsonPath("$.data[*].name", contains("Zebra Zone")));
+                .andExpect(jsonPath("$.data.items", hasSize(1)))
+                .andExpect(jsonPath("$.data.items[*].name", contains("Zebra Zone")));
     }
 
     @Test
