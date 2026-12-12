@@ -7,7 +7,7 @@ It does not connect to real banks and is not for real payments.
 
 ## Status
 
-**Stage 1, step 3 of 5.** Simulated bank, merchant API and order API, stored in PostgreSQL.
+**Stage 1, step 4 of 5.** Simulated bank, merchants, orders, payments, refunds, a double-entry ledger and idempotency keys, stored in PostgreSQL.
 There is no login yet, and there are no payment APIs.
 
 ## Requirements

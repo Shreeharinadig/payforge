@@ -151,7 +151,7 @@ class OrderApiTest {
     @Test
     void rejectsBadListParameters() throws Exception {
         for (String[] bad : new String[][] {
-                {"size", "0"}, {"size", "101"}, {"page", "-1"}, {"status", "PAID"}}) {
+                {"size", "0"}, {"size", "101"}, {"page", "-1"}, {"status", "BOGUS"}}) {
             mvc.perform(get(URL).param(bad[0], bad[1])).andExpect(status().isBadRequest());
         }
     }

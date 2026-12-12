@@ -18,10 +18,11 @@ service, repository and entities. This keeps a later split into services possibl
 | Table | Key columns |
 |-------|-------------|
 | merchant | id, name, email (unique), settlement_currency, created_at |
-| orders | id, merchant_id, amount_minor, currency, status, receipt, version |
-| payment | id, order_id, amount_minor, method, status, bank_reference, version |
-| refund | id, payment_id, amount_minor, status |
-| idempotency_record | merchant_id + idempotency_key (unique), request_hash, response |
+| orders | id, merchant_id, amount_minor, currency, status (CREATED, PAID), receipt, version |
+| payment | id, order_id, amount_minor, currency, method, status (PROCESSING, CAPTURED, FAILED, UNKNOWN), bank_reference, created_at, version |
+| refund | id, payment_id, amount_minor, created_at (never changes, so no status) |
+| idempotency_record | merchant_id + idempotency_key (unique), request_hash, resource_id (the payment or refund it created) |
+| ledger_transaction, ledger_entry | one balanced transaction per captured payment or refund; rows cannot be updated or deleted |
 | ledger_transaction | id, type, reference_id (unique per type) |
 | ledger_entry | id, transaction_id, account, direction, amount_minor |
 

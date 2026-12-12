@@ -17,7 +17,7 @@ Tests are written from step 1.
 - [x] 1. Spring basics: project, beans, dependency injection, simulated bank
 - [x] 2. Web layer: merchant API, DTOs, validation, errors, response format
 - [x] 3. Persistence: PostgreSQL, JPA, Flyway, orders, pagination
-- [ ] 4. Payments, refunds, ledger, idempotency, relationships, N+1
+- [x] 4. Payments, refunds, ledger, idempotency, relationships, N+1
 - [ ] 5. Production features: auditing, RestClient, logging, Actuator, Swagger, DevTools
 
 Flyway is added early so the schema is versioned from the start.

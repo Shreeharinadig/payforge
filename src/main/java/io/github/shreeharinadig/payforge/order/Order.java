@@ -55,6 +55,14 @@ public class Order {
         this.createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
     }
 
+    /** Called when the bank has approved the payment. An order is paid only once (rule R2). */
+    public void markPaid() {
+        if (status != OrderStatus.CREATED) {
+            throw new IllegalStateException("Order " + id + " is " + status + ", not CREATED");
+        }
+        this.status = OrderStatus.PAID;
+    }
+
     public UUID id() {
         return id;
     }

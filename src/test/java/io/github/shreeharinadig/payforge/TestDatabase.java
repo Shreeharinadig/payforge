@@ -14,6 +14,7 @@ public final class TestDatabase {
         if (!"payforge_test".equals(name)) {
             throw new IllegalStateException("Refusing to empty database " + name);
         }
-        jdbc.execute("TRUNCATE TABLE orders, merchant");
+        jdbc.execute("TRUNCATE TABLE ledger_entry, ledger_transaction, refund, payment, "
+                + "idempotency_record, orders, merchant");
     }
 }

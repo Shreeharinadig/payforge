@@ -12,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -44,9 +45,21 @@ public class OrderService {
         }
     }
 
+    /**
+     * Gets the order and locks it for the rest of the caller's transaction. Payments use this
+     * so that two payments for one order cannot run at the same time (rule R2).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Order lockById(UUID id) {
+        return repository.findWithLockById(id).orElseThrow(() -> notFound(id));
+    }
+
     public Order get(UUID id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Order " + id + " was not found"));
+        return repository.findById(id).orElseThrow(() -> notFound(id));
+    }
+
+    private static ResourceNotFoundException notFound(UUID id) {
+        return new ResourceNotFoundException("Order " + id + " was not found");
     }
 
     /** Either filter may be null, which means "do not filter on this". */

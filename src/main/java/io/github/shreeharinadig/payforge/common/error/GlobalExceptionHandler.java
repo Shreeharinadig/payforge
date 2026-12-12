@@ -42,6 +42,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return error(HttpStatus.CONFLICT, "RESOURCE_IN_USE", ex.getMessage());
     }
 
+    /** The thing exists but is in the wrong state, for example an order that is already paid. */
+    @ExceptionHandler(InvalidStateException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInvalidState(InvalidStateException ex) {
+        return error(HttpStatus.CONFLICT, "INVALID_STATE", ex.getMessage());
+    }
+
+    /** A business rule was broken. The exception carries its own code. */
+    @ExceptionHandler(UnprocessableException.class)
+    public ResponseEntity<ApiResponse<Void>> handleUnprocessable(UnprocessableException ex) {
+        return error(HttpStatus.UNPROCESSABLE_ENTITY, ex.code(), ex.getMessage());
+    }
+
     /** Another request saved the same row first (see {@code @Version}). */
     @ExceptionHandler(OptimisticLockingFailureException.class)
     public ResponseEntity<ApiResponse<Void>> handleConcurrentUpdate(OptimisticLockingFailureException ex) {
