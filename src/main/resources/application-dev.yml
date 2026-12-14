@@ -1,0 +1,10 @@
+# Extra settings for local development: run with SPRING_PROFILES_ACTIVE=dev
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+logging:
+  level:
+    io.github.shreeharinadig.payforge: debug

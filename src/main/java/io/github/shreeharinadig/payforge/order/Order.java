@@ -1,5 +1,6 @@
 package io.github.shreeharinadig.payforge.order;
 
+import io.github.shreeharinadig.payforge.common.audit.Auditable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -14,7 +15,7 @@ import java.util.UUID;
 /** A request for a merchant to be paid a certain amount. */
 @Entity
 @Table(name = "orders") // "order" is a reserved word in SQL
-public class Order {
+public class Order extends Auditable {
 
     @Id
     private UUID id;

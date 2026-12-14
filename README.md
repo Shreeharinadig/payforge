@@ -7,8 +7,8 @@ It does not connect to real banks and is not for real payments.
 
 ## Status
 
-**Stage 1, step 4 of 5.** Simulated bank, merchants, orders, payments, refunds, a double-entry ledger and idempotency keys, stored in PostgreSQL.
-There is no login yet, and there are no payment APIs.
+**Stage 1 complete.** Simulated bank, merchants, orders, payments, refunds, a double-entry ledger and idempotency keys, stored in PostgreSQL, with auditing, request ids, Actuator and Swagger UI.
+There is no login yet, so run it only on your own machine.
 
 ## Requirements
 
@@ -36,6 +36,14 @@ Start the app:
 ```
 
 Then open http://localhost:8080/actuator/health. Expect the status `UP`.
+The API can be browsed and tried at http://localhost:8080/swagger-ui.html.
+
+Optional settings, set before starting the app in the same terminal:
+
+| Setting | Effect |
+|---|---|
+| `$env:SPRING_PROFILES_ACTIVE = "dev"` | Adds `/actuator/metrics` and debug logs |
+| `$env:PAYFORGE_BANK_CLIENT_MODE = "http"` | Calls the simulated bank over HTTP instead of in-process |
 
 ### If startup fails with "Unable to establish loopback connection"
 
@@ -46,8 +54,8 @@ folder for its internal sockets fixed it. Create a short folder such as `C:\Temp
 $env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=C:\Temp"
 ```
 
-and start the app again. The setting lasts only for that terminal window.
-The fix was verified with `java -jar` and a different folder, not with this exact command.
+and start the app or the tests again (some tests open real connections). The setting lasts only
+for that terminal window. The fix was verified with a different folder, not with `C:\Temp`.
 
 ## Documents
 

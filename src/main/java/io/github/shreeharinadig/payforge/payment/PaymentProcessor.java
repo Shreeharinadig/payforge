@@ -6,6 +6,7 @@ import io.github.shreeharinadig.payforge.bank.BankResponse;
 import io.github.shreeharinadig.payforge.payment.dto.PaymentRequest;
 import io.github.shreeharinadig.payforge.payment.dto.PaymentResponse;
 import java.util.UUID;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -31,7 +32,10 @@ public class PaymentProcessor {
     private final PaymentService payments;
     private final BankGateway bank;
 
-    public PaymentProcessor(PaymentService payments, BankGateway bank) {
+    private final MeterRegistry meters;
+
+    public PaymentProcessor(PaymentService payments, BankGateway bank, MeterRegistry meters) {
+        this.meters = meters;
         this.payments = payments;
         this.bank = bank;
     }
@@ -41,7 +45,11 @@ public class PaymentProcessor {
         if (started.replayed()) {
             return payments.get(started.paymentId());
         }
-        return payments.finish(started.paymentId(), askBank(started.charge()));
+        PaymentResponse result = payments.finish(started.paymentId(), askBank(started.charge()));
+        // Recorded after the result is committed, so a rolled back payment is not counted.
+        log.info("Payment {} for order {} is {}", result.id(), orderId, result.status());
+        meters.counter("payforge.payments", "status", result.status().name()).increment();
+        return result;
     }
 
     private BankResponse askBank(BankChargeRequest charge) {

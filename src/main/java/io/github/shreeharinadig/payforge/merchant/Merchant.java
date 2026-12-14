@@ -1,5 +1,6 @@
 package io.github.shreeharinadig.payforge.merchant;
 
+import io.github.shreeharinadig.payforge.common.audit.Auditable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -15,7 +16,7 @@ import java.util.UUID;
  */
 @Entity
 @Table(name = "merchant")
-public class Merchant {
+public class Merchant extends Auditable {
 
     @Id
     private UUID id;

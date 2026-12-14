@@ -21,9 +21,26 @@ management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,info   # no login yet, so expose little. The dev profile adds metrics.
+  info:
+    env:
+      enabled: true            # show the info.* values below at /actuator/info
+
+info:
+  app:
+    name: PayForge
+    description: Payment gateway simulator (pretend money only)
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]"
 
 payforge:
   bank:
     decline-above-minor: 10000000   # INR 1,00,000.00
     timeout-amount-minor: 99999     # INR 999.99 simulates "no answer"
+  bank-client:
+    mode: in-process                # or http, to call the bank with RestClient
+    base-url: http://localhost:${server.port}
+    connect-timeout: 2s
+    read-timeout: 3s

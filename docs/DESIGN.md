@@ -12,7 +12,7 @@ service, repository and entities. This keeps a later split into services possibl
       order/      orders
       payment/    payments and refunds
       ledger/     double-entry ledger
-      common/     errors, money, shared web code
+      common/     errors, auditing, idempotency, shared web code
 
 ## Data model
 | Table | Key columns |
@@ -37,6 +37,13 @@ service, repository and entities. This keeps a later split into services possibl
 | POST /api/v1/orders/{id}/payments | Pay for an order |
 | GET /api/v1/payments/{id} | View a payment |
 | POST /api/v1/payments/{id}/refunds | Refund some or all of it |
+
+Merchant, order and payment rows also have `updated_at`, filled by Spring Data auditing.
+
+## Bank connection
+By default the bank is called in-process. With `payforge.bank-client.mode=http`, PayForge calls it
+over HTTP with `RestClient` (2 s to connect, 3 s to answer, no retries). The simulated bank's
+endpoint lives in the same application. Any failure is recorded as UNKNOWN.
 
 ## Payment states (first version)
     CREATED -> PROCESSING -> CAPTURED

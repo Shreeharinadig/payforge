@@ -1,6 +1,7 @@
 package io.github.shreeharinadig.payforge.payment;
 
 import io.github.shreeharinadig.payforge.order.Order;
+import io.github.shreeharinadig.payforge.common.audit.Auditable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -18,7 +19,7 @@ import java.util.UUID;
 /** One attempt to pay for an order. */
 @Entity
 @Table(name = "payment")
-public class Payment {
+public class Payment extends Auditable {
 
     @Id
     private UUID id;
