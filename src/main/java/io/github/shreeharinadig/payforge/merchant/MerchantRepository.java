@@ -11,6 +11,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
  */
 public interface MerchantRepository extends JpaRepository<Merchant, UUID> {
 
+    /** Emails are stored in lower case. */
+    java.util.Optional<Merchant> findByEmail(String email);
+
     // The query is derived from the method name.
     Page<Merchant> findByNameContainingIgnoreCase(String name, Pageable pageable);
 }

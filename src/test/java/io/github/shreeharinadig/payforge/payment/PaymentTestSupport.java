@@ -7,7 +7,9 @@ import com.jayway.jsonpath.JsonPath;
 import io.github.shreeharinadig.payforge.TestDatabase;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
+import io.github.shreeharinadig.payforge.AsAdmin;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -18,6 +20,7 @@ import org.springframework.test.web.servlet.ResultActions;
 /** Shared helpers: every payment test starts with empty tables and builds data through the API. */
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(AsAdmin.class)
 abstract class PaymentTestSupport {
 
     @Autowired
@@ -47,7 +50,7 @@ abstract class PaymentTestSupport {
 
     protected String createMerchant() throws Exception {
         return idFrom(postJson("/api/v1/merchants", """
-                {"name": "Pay Shop", "email": "%s@example.com", "settlementCurrency": "INR"}
+                {"name": "Pay Shop", "email": "%s@example.com", "settlementCurrency": "INR", "password": "test-password-1"}
                 """.formatted(UUID.randomUUID())));
     }
 

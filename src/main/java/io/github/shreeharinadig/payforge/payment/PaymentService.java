@@ -6,6 +6,7 @@ import io.github.shreeharinadig.payforge.common.api.PageResponse;
 import io.github.shreeharinadig.payforge.common.error.InvalidStateException;
 import io.github.shreeharinadig.payforge.common.error.ResourceNotFoundException;
 import io.github.shreeharinadig.payforge.common.idempotency.IdempotencyService;
+import io.github.shreeharinadig.payforge.common.security.CurrentCaller;
 import io.github.shreeharinadig.payforge.ledger.LedgerService;
 import io.github.shreeharinadig.payforge.order.Order;
 import io.github.shreeharinadig.payforge.order.OrderService;
@@ -49,8 +50,12 @@ public class PaymentService {
     private final LedgerService ledger;
     private final IdempotencyService idempotency;
 
+    private final CurrentCaller caller;
+
     public PaymentService(PaymentRepository payments, RefundRepository refunds, OrderService orders,
-                          LedgerService ledger, IdempotencyService idempotency) {
+                          LedgerService ledger, IdempotencyService idempotency,
+                          CurrentCaller caller) {
+        this.caller = caller;
         this.payments = payments;
         this.refunds = refunds;
         this.orders = orders;
@@ -106,6 +111,7 @@ public class PaymentService {
     @Transactional(readOnly = true)
     public PaymentResponse get(UUID id) {
         Payment payment = payments.findById(id)
+                .filter(found -> caller.canAccess(found.order().merchantId()))
                 .orElseThrow(() -> new ResourceNotFoundException("Payment " + id + " was not found"));
         return PaymentResponse.from(payment, refunds.totalRefunded(id));
     }
@@ -119,6 +125,11 @@ public class PaymentService {
         List<Specification<Payment>> filters = new ArrayList<>();
         if (orderId != null) {
             filters.add((payment, query, builder) -> builder.equal(payment.get("order").get("id"), orderId));
+        }
+        if (!caller.isAdmin()) {
+            UUID own = caller.merchantId();
+            filters.add((payment, query, builder) ->
+                    builder.equal(payment.get("order").get("merchantId"), own));
         }
         if (status != null) {
             filters.add((payment, query, builder) -> builder.equal(payment.get("status"), status));

@@ -8,26 +8,22 @@ import io.github.shreeharinadig.payforge.merchant.dto.MerchantResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import java.net.URI;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 /**
  * Handles HTTP only: read the request, validate it, call the service, shape the response.
- * Warning: there is no login yet, so anyone who can reach the app can use these endpoints.
+ * Registering is in the auth package. A merchant can reach only itself; listing needs an admin.
  */
 @RestController
 @RequestMapping("/api/v1/merchants")
@@ -37,16 +33,6 @@ public class MerchantController {
 
     public MerchantController(MerchantService service) {
         this.service = service;
-    }
-
-    // @Valid runs the constraints on the request before this method body executes.
-    @PostMapping
-    public ResponseEntity<MerchantResponse> create(@Valid @RequestBody MerchantRequest request) {
-        MerchantResponse created = MerchantResponse.from(service.create(request));
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}")
-                .build(created.id());
-        return ResponseEntity.created(location).body(created); // 201 Created
     }
 
     @GetMapping("/{id}")

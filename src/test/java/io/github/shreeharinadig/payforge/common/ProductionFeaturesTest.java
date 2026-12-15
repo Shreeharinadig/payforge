@@ -14,7 +14,9 @@ import java.sql.Timestamp;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import io.github.shreeharinadig.payforge.AsAdmin;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -24,6 +26,7 @@ import org.springframework.test.web.servlet.MockMvc;
 /** Auditing, request ids, Actuator and the OpenAPI description. */
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(AsAdmin.class)
 class ProductionFeaturesTest {
 
     @Autowired
@@ -46,7 +49,7 @@ class ProductionFeaturesTest {
     void updatedAtMovesOnChangeAndCreatedAtDoesNot() throws Exception {
         String body = mvc.perform(post("/api/v1/merchants").contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "Audit", "email": "audit@example.com", "settlementCurrency": "INR"}
+                                {"name": "Audit", "email": "audit@example.com", "settlementCurrency": "INR", "password": "test-password-1"}
                                 """))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         UUID id = UUID.fromString(JsonPath.read(body, "$.data.id"));

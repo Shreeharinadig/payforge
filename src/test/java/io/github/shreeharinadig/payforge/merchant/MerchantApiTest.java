@@ -18,7 +18,9 @@ import io.github.shreeharinadig.payforge.TestDatabase;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import io.github.shreeharinadig.payforge.AsAdmin;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -33,6 +35,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  */
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(AsAdmin.class)
 class MerchantApiTest {
 
     private static final String URL = "/api/v1/merchants";
@@ -54,7 +57,7 @@ class MerchantApiTest {
 
     private static String body(String name, String email, String currency) {
         return """
-                {"name": "%s", "email": "%s", "settlementCurrency": "%s"}
+                {"name": "%s", "email": "%s", "settlementCurrency": "%s", "password": "test-password-1"}
                 """.formatted(name, email, currency);
     }
 
@@ -125,7 +128,7 @@ class MerchantApiTest {
     void requiresAllFieldsOnCreate() throws Exception {
         send(post(URL), "{}")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error.fields", hasSize(3)));
+                .andExpect(jsonPath("$.error.fields", hasSize(4)));
     }
 
     @Test

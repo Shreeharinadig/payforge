@@ -2,10 +2,12 @@ package io.github.shreeharinadig.payforge.order;
 
 import io.github.shreeharinadig.payforge.common.error.DatabaseConstraints;
 import io.github.shreeharinadig.payforge.common.error.ResourceNotFoundException;
+import io.github.shreeharinadig.payforge.common.security.CurrentCaller;
 import io.github.shreeharinadig.payforge.merchant.MerchantService;
 import io.github.shreeharinadig.payforge.order.dto.OrderRequest;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -22,15 +24,17 @@ public class OrderService {
     private final OrderRepository repository;
     private final MerchantService merchants;
 
-    public OrderService(OrderRepository repository, MerchantService merchants) {
+    private final CurrentCaller caller;
+
+    public OrderService(OrderRepository repository, MerchantService merchants, CurrentCaller caller) {
+        this.caller = caller;
         this.repository = repository;
         this.merchants = merchants;
     }
 
-    // Warning: until login exists, the caller can name any merchant (rule R8).
     @Transactional
     public Order create(OrderRequest request) {
-        merchants.get(request.merchantId()); // throws "not found" for an unknown merchant
+        merchants.get(request.merchantId()); // "not found" if unknown or not the caller's own
         Order order = new Order(request.merchantId(), request.amountMinor(),
                 request.currency(), request.receipt());
         try {
@@ -51,11 +55,16 @@ public class OrderService {
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public Order lockById(UUID id) {
-        return repository.findWithLockById(id).orElseThrow(() -> notFound(id));
+        return owned(repository.findWithLockById(id), id);
     }
 
     public Order get(UUID id) {
-        return repository.findById(id).orElseThrow(() -> notFound(id));
+        return owned(repository.findById(id), id);
+    }
+
+    private Order owned(Optional<Order> found, UUID id) {
+        return found.filter(order -> caller.canAccess(order.merchantId()))
+                .orElseThrow(() -> notFound(id));
     }
 
     private static ResourceNotFoundException notFound(UUID id) {
@@ -67,6 +76,10 @@ public class OrderService {
         List<Specification<Order>> filters = new ArrayList<>();
         if (merchantId != null) {
             filters.add((order, query, builder) -> builder.equal(order.get("merchantId"), merchantId));
+        }
+        if (!caller.isAdmin()) { // on top of any requested filter, only the caller's own orders
+            UUID own = caller.merchantId();
+            filters.add((order, query, builder) -> builder.equal(order.get("merchantId"), own));
         }
         if (status != null) {
             filters.add((order, query, builder) -> builder.equal(order.get("status"), status));

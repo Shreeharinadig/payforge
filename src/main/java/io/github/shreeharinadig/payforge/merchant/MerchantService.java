@@ -4,6 +4,7 @@ import io.github.shreeharinadig.payforge.common.error.DatabaseConstraints;
 import io.github.shreeharinadig.payforge.common.error.DuplicateResourceException;
 import io.github.shreeharinadig.payforge.common.error.ResourceInUseException;
 import io.github.shreeharinadig.payforge.common.error.ResourceNotFoundException;
+import io.github.shreeharinadig.payforge.common.security.CurrentCaller;
 import io.github.shreeharinadig.payforge.merchant.dto.MerchantPatchRequest;
 import io.github.shreeharinadig.payforge.merchant.dto.MerchantRequest;
 import java.util.Locale;
@@ -22,7 +23,10 @@ public class MerchantService {
 
     private final MerchantRepository repository;
 
-    public MerchantService(MerchantRepository repository) {
+    private final CurrentCaller caller;
+
+    public MerchantService(MerchantRepository repository, CurrentCaller caller) {
+        this.caller = caller;
         this.repository = repository;
     }
 
@@ -35,7 +39,11 @@ public class MerchantService {
         return merchant;
     }
 
+    /** Another merchant's record is reported as not found (rule R8). */
     public Merchant get(UUID id) {
+        if (!caller.canAccess(id)) {
+            throw notFound(id);
+        }
         return repository.findById(id).orElseThrow(() -> notFound(id));
     }
 

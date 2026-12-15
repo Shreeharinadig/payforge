@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-/** Warning: there is no login yet, so anyone who can reach the app can use these endpoints. */
+/** Needs a token. A merchant sees only its own payments. */
 @RestController
 @RequestMapping("/api/v1")
 public class PaymentController {

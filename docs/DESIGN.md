@@ -45,6 +45,13 @@ By default the bank is called in-process. With `payforge.bank-client.mode=http`,
 over HTTP with `RestClient` (2 s to connect, 3 s to answer, no retries). The simulated bank's
 endpoint lives in the same application. Any failure is recorded as UNKNOWN.
 
+## Security
+Every endpoint needs a JWT (signed with HS256, valid one hour) except registering, logging in,
+health, info, the API docs and the simulated bank. Passwords are stored as BCrypt hashes in
+`merchant_credential`. Spring Security decides who is logged in; the services decide whose data
+it is, and answer "not found" for someone else's. Listing all merchants and metrics need the
+ADMIN role, which no real account has yet.
+
 ## Payment states (first version)
     CREATED -> PROCESSING -> CAPTURED
                           -> FAILED

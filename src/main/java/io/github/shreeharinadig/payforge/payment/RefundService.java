@@ -4,6 +4,7 @@ import io.github.shreeharinadig.payforge.common.error.InvalidStateException;
 import io.github.shreeharinadig.payforge.common.error.ResourceNotFoundException;
 import io.github.shreeharinadig.payforge.common.error.UnprocessableException;
 import io.github.shreeharinadig.payforge.common.idempotency.IdempotencyService;
+import io.github.shreeharinadig.payforge.common.security.CurrentCaller;
 import io.github.shreeharinadig.payforge.ledger.LedgerService;
 import io.github.shreeharinadig.payforge.payment.dto.RefundRequest;
 import io.github.shreeharinadig.payforge.payment.dto.RefundResponse;
@@ -23,8 +24,12 @@ public class RefundService {
     private final LedgerService ledger;
     private final IdempotencyService idempotency;
 
+    private final CurrentCaller caller;
+
     public RefundService(PaymentRepository payments, RefundRepository refunds,
-                         LedgerService ledger, IdempotencyService idempotency) {
+                         LedgerService ledger, IdempotencyService idempotency,
+                         CurrentCaller caller) {
+        this.caller = caller;
         this.payments = payments;
         this.refunds = refunds;
         this.ledger = ledger;
@@ -38,6 +43,7 @@ public class RefundService {
      */
     public RefundResponse refund(UUID paymentId, RefundRequest request, String key) {
         Payment payment = payments.findWithLockById(paymentId)
+                .filter(found -> caller.canAccess(found.order().merchantId()))
                 .orElseThrow(() -> new ResourceNotFoundException("Payment " + paymentId + " was not found"));
         UUID merchantId = payment.order().merchantId();
         long amount = request.amountMinor();

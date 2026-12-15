@@ -23,10 +23,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.concurrent.DelegatingSecurityContextCallable;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** Checks the database protections against simultaneous requests. */
 @SpringBootTest
+@WithMockUser(roles = "ADMIN") // the service now asks who is calling
 class MerchantConcurrencyTest {
 
     @Autowired
@@ -50,10 +53,12 @@ class MerchantConcurrencyTest {
         try {
             List<Future<T>> futures = new ArrayList<>();
             for (Callable<T> task : tasks) {
-                futures.add(pool.submit(() -> {
+                Callable<T> waitThenRun = () -> {
                     start.await();
                     return task.call();
-                }));
+                };
+                // Pool threads do not inherit the logged-in user, so hand it to them.
+                futures.add(pool.submit(new DelegatingSecurityContextCallable<>(waitThenRun)));
             }
             start.countDown();
             List<T> results = new ArrayList<>();

@@ -7,8 +7,8 @@ It does not connect to real banks and is not for real payments.
 
 ## Status
 
-**Stage 1 complete.** Simulated bank, merchants, orders, payments, refunds, a double-entry ledger and idempotency keys, stored in PostgreSQL, with auditing, request ids, Actuator and Swagger UI.
-There is no login yet, so run it only on your own machine.
+**Stage 1 complete, stage 2 started.** Merchants log in with a password and get an access token (JWT). Simulated bank, merchants, orders, payments, refunds, a double-entry ledger and idempotency keys, stored in PostgreSQL, with auditing, request ids, Actuator and Swagger UI.
+A merchant can reach only its own data. It is a simulator: run it only on your own machine.
 
 ## Requirements
 
@@ -56,6 +56,13 @@ $env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=C:\Temp"
 
 and start the app or the tests again (some tests open real connections). The setting lasts only
 for that terminal window. The fix was verified with a different folder, not with `C:\Temp`.
+
+## Logging in
+
+Register with `POST /api/v1/merchants` (name, email, settlementCurrency, password), then
+`POST /api/v1/auth/login`. Send the token as `Authorization: Bearer <token>`, or paste it into
+the **Authorize** button in Swagger UI. Tokens last one hour. Unless `PAYFORGE_JWT_SECRET`
+(32 characters or more) is set, they also stop working when the app restarts.
 
 ## Documents
 

@@ -18,7 +18,9 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import io.github.shreeharinadig.payforge.AsAdmin;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -29,6 +31,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(AsAdmin.class)
 class OrderApiTest {
 
     private static final String URL = "/api/v1/orders";
@@ -56,7 +59,7 @@ class OrderApiTest {
 
     private String createMerchant() throws Exception {
         return idFrom(postJson("/api/v1/merchants", """
-                {"name": "Order Shop", "email": "%s@example.com", "settlementCurrency": "INR"}
+                {"name": "Order Shop", "email": "%s@example.com", "settlementCurrency": "INR", "password": "test-password-1"}
                 """.formatted(UUID.randomUUID())));
     }
 
