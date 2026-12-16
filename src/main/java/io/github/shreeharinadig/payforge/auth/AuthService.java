@@ -1,21 +1,13 @@
 package io.github.shreeharinadig.payforge.auth;
 
-import io.github.shreeharinadig.payforge.common.security.SecurityConfig;
-import io.github.shreeharinadig.payforge.common.security.SecurityProperties;
+import io.github.shreeharinadig.payforge.common.security.TokenIssuer;
 import io.github.shreeharinadig.payforge.merchant.Merchant;
 import io.github.shreeharinadig.payforge.merchant.MerchantRepository;
 import io.github.shreeharinadig.payforge.merchant.MerchantService;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoder;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,19 +19,17 @@ public class AuthService {
     private final MerchantRepository merchantRepository;
     private final MerchantCredentialRepository credentials;
     private final PasswordEncoder passwords;
-    private final JwtEncoder tokens;
-    private final SecurityProperties properties;
+    private final TokenIssuer tokens;
     private final String dummyHash;
 
     public AuthService(MerchantService merchants, MerchantRepository merchantRepository,
                        MerchantCredentialRepository credentials, PasswordEncoder passwords,
-                       JwtEncoder tokens, SecurityProperties properties) {
+                       TokenIssuer tokens) {
         this.merchants = merchants;
         this.merchantRepository = merchantRepository;
         this.credentials = credentials;
         this.passwords = passwords;
         this.tokens = tokens;
-        this.properties = properties;
         this.dummyHash = passwords.encode(UUID.randomUUID().toString());
     }
 
@@ -61,21 +51,7 @@ public class AuthService {
         if (credential.isEmpty() || !matches) {
             throw new BadCredentialsException();
         }
-        return issue(merchant.get().id());
-    }
-
-    private TokenResponse issue(UUID merchantId) {
-        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
-        Instant expires = now.plus(properties.tokenLifetime());
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer(SecurityConfig.ISSUER)
-                .subject(merchantId.toString())
-                .issuedAt(now)
-                .expiresAt(expires)
-                .claim(SecurityConfig.ROLE_CLAIM, "MERCHANT")
-                .build();
-        String token = tokens.encode(JwtEncoderParameters.from(
-                JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
-        return new TokenResponse(token, expires, merchantId);
+        TokenIssuer.Issued issued = tokens.issue(merchant.get().id(), "MERCHANT");
+        return new TokenResponse(issued.token(), issued.expiresAt(), merchant.get().id());
     }
 }

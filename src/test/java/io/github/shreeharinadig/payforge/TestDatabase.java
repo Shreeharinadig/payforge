@@ -15,6 +15,6 @@ public final class TestDatabase {
             throw new IllegalStateException("Refusing to empty database " + name);
         }
         jdbc.execute("TRUNCATE TABLE ledger_entry, ledger_transaction, refund, payment, "
-                + "idempotency_record, orders, merchant_credential, merchant");
+                + "idempotency_record, orders, merchant_credential, merchant, admin_account");
     }
 }

@@ -50,7 +50,8 @@ Every endpoint needs a JWT (signed with HS256, valid one hour) except registerin
 health, info, the API docs and the simulated bank. Passwords are stored as BCrypt hashes in
 `merchant_credential`. Spring Security decides who is logged in; the services decide whose data
 it is, and answer "not found" for someone else's. Listing all merchants and metrics need the
-ADMIN role, which no real account has yet.
+ADMIN role. Admins live in `admin_account`, are created at startup from settings, and log in at
+`/api/v1/admin/auth/login`.
 
 ## Payment states (first version)
     CREATED -> PROCESSING -> CAPTURED

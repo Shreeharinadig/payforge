@@ -24,5 +24,5 @@ Flyway is added early so the schema is versioned from the start.
 
 ## Stage 2 steps
 - [x] 6. Login with access tokens; a merchant sees only its own data (R8)
-- [ ] 7. Admin accounts
+- [x] 7. Admin accounts
 - [ ] 8. Broader testing

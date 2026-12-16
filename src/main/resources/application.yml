@@ -39,6 +39,9 @@ payforge:
   bank:
     decline-above-minor: 10000000   # INR 1,00,000.00
     timeout-amount-minor: 99999     # INR 999.99 simulates "no answer"
+  admin:
+    email: ${PAYFORGE_ADMIN_EMAIL:}          # both empty: no admin is created
+    password: ${PAYFORGE_ADMIN_PASSWORD:}    # at least 12 characters
   security:
     jwt-secret: ${PAYFORGE_JWT_SECRET:}   # empty: a random key is made at each start
     token-lifetime: 1h

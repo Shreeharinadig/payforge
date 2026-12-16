@@ -49,7 +49,7 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(org.springframework.http.HttpMethod.POST,
-                                "/api/v1/merchants", "/api/v1/auth/login").permitAll()
+                                "/api/v1/merchants", "/api/v1/auth/login", "/api/v1/admin/auth/login").permitAll()
                         .requestMatchers("/actuator/health/**", "/actuator/info",
                                 "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",
                                 "/simulated-bank/**", "/error").permitAll()

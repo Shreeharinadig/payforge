@@ -64,6 +64,20 @@ Register with `POST /api/v1/merchants` (name, email, settlementCurrency, passwor
 the **Authorize** button in Swagger UI. Tokens last one hour. Unless `PAYFORGE_JWT_SECRET`
 (32 characters or more) is set, they also stop working when the app restarts.
 
+## Admin account
+
+There is no way to create an admin through the API. Set these before starting the app, in the
+same terminal, and the first start creates the account (the password needs 12 characters or more):
+
+```powershell
+$env:PAYFORGE_ADMIN_EMAIL = "you@example.com"
+$env:PAYFORGE_ADMIN_PASSWORD = "a-long-password-here"
+```
+
+Log in at `POST /api/v1/admin/auth/login`. An admin can list all merchants, see any merchant's
+data and, with the `dev` profile, read `/actuator/metrics`. Changing the password setting later
+does not change an existing admin.
+
 ## Documents
 
 - [Requirements](docs/REQUIREMENTS.md)
