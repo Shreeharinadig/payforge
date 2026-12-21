@@ -1,5 +1,7 @@
 # PayForge
 
+[![CI](https://github.com/Shreeharinadig/payforge/actions/workflows/ci.yml/badge.svg)](https://github.com/Shreeharinadig/payforge/actions/workflows/ci.yml)
+
 A payment gateway **simulator** built with Spring Boot. Pretend money and test data only.
 It does not connect to real banks and is not for real payments.
 
@@ -28,6 +30,16 @@ Run the tests:
 ```powershell
 .\mvnw.cmd test
 ```
+
+Run the tests and build the coverage report (open `target/site/jacoco/index.html`). The build fails
+if line coverage drops below 90%:
+
+```powershell
+.\mvnw.cmd verify
+```
+
+The same command runs on every push through GitHub Actions (`.github/workflows/ci.yml`), against a
+fresh PostgreSQL.
 
 Start the app:
 

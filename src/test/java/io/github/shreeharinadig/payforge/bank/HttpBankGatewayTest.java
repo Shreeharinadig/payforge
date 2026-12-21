@@ -85,6 +85,8 @@ class HttpBankGatewayTest {
         assertThat(chargeAgainst(200, "not json", 0).status()).isEqualTo(BankResponse.Status.UNKNOWN);
         server.stop(0);
         assertThat(chargeAgainst(200, "{}", 0).status()).isEqualTo(BankResponse.Status.UNKNOWN);
+        server.stop(0);
+        assertThat(chargeAgainst(200, "", 0).status()).isEqualTo(BankResponse.Status.UNKNOWN);
     }
 
     @Test

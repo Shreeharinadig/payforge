@@ -1,0 +1,57 @@
+# Builds PayForge, runs every test against a real PostgreSQL, and checks test coverage.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read   # the workflow only reads the code
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # PostgreSQL for the tests. The tests use a database named payforge_test and empty it,
+    # so it must never point at anything real. These values are throwaway, for this job only.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: payforge_test
+          POSTGRES_USER: payforge
+          POSTGRES_PASSWORD: payforge_local
+        ports:
+          - 5433:5432   # the tests connect to localhost:5433
+        options: >-
+          --health-cmd "pg_isready -U payforge -d payforge_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven   # reuse downloaded libraries between runs
+
+      # The wrapper script is not marked executable in git.
+      - name: Make the Maven wrapper executable
+        run: chmod +x mvnw
+
+      # "verify" runs the tests, then builds the coverage report and checks the minimum.
+      - name: Test
+        run: ./mvnw -B verify
+
+      - name: Keep the coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: target/site/jacoco
+          if-no-files-found: ignore

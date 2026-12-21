@@ -57,6 +57,24 @@ class LedgerTest {
                 .isZero();
     }
 
+    private void assertRejected(List<LedgerService.Line> lines) {
+        assertThatThrownBy(() -> tx.executeWithoutResult(
+                s -> ledger.post(LedgerType.PAYMENT_CAPTURED, UUID.randomUUID(), lines)))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM ledger_transaction", Long.class)).isZero();
+    }
+
+    @Test
+    void aTransactionNeedsTwoLinesPositiveAmountsAndOneCurrency() {
+        assertRejected(List.of(new LedgerService.Line("A", Direction.DEBIT, 100, "INR")));
+        assertRejected(List.of(
+                new LedgerService.Line("A", Direction.DEBIT, 0, "INR"),
+                new LedgerService.Line("B", Direction.CREDIT, 0, "INR")));
+        assertRejected(List.of(
+                new LedgerService.Line("A", Direction.DEBIT, 100, "INR"),
+                new LedgerService.Line("B", Direction.CREDIT, 100, "USD")));
+    }
+
     @Test
     void postingOutsideATransactionFails() {
         assertThatThrownBy(() -> ledger.post(
