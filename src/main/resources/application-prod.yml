@@ -1,0 +1,12 @@
+# Settings for a real deployment: run with SPRING_PROFILES_ACTIVE=prod
+# Nothing here has a built-in default, so a missing value stops the app at startup
+# instead of quietly using a development value.
+spring:
+  datasource:
+    url: ${PAYFORGE_DB_URL}
+    username: ${PAYFORGE_DB_USER}
+    password: ${PAYFORGE_DB_PASSWORD}
+
+payforge:
+  security:
+    require-secret: true      # PAYFORGE_JWT_SECRET must be set (32 characters or more)

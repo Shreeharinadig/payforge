@@ -10,6 +10,8 @@ import java.security.SecureRandom;
 import java.util.List;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
@@ -36,6 +38,8 @@ import tools.jackson.databind.json.JsonMapper;
  */
 @Configuration
 public class SecurityConfig {
+
+    private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
     public static final String ISSUER = "payforge";
     public static final String ROLE_CLAIM = "role";
@@ -91,6 +95,11 @@ public class SecurityConfig {
     SecretKey jwtKey(SecurityProperties properties) {
         byte[] bytes = properties.jwtSecret().getBytes(StandardCharsets.UTF_8);
         if (bytes.length == 0) {
+            if (properties.requireSecret()) {
+                throw new IllegalStateException("payforge.security.jwt-secret (PAYFORGE_JWT_SECRET) "
+                        + "must be set, 32 characters or more, in this profile");
+            }
+            log.warn("No PAYFORGE_JWT_SECRET: using a random signing key. Tokens stop working on restart");
             bytes = new byte[32];
             new SecureRandom().nextBytes(bytes); // tokens stop working when the app restarts
         } else if (bytes.length < 32) {

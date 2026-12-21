@@ -90,6 +90,24 @@ Log in at `POST /api/v1/admin/auth/login`. An admin can list all merchants, see 
 data and, with the `dev` profile, read `/actuator/metrics`. Changing the password setting later
 does not change an existing admin.
 
+## Running with the `prod` profile
+
+For anything other than your own machine, start with `SPRING_PROFILES_ACTIVE=prod`. This profile
+has no built-in defaults, so the app refuses to start unless you set all of these:
+
+| Setting | Meaning |
+|---|---|
+| `PAYFORGE_DB_URL`, `PAYFORGE_DB_USER`, `PAYFORGE_DB_PASSWORD` | The database |
+| `PAYFORGE_JWT_SECRET` | Signs access tokens. 32 characters or more. Keep it the same between restarts, or everyone is logged out. |
+
+Optional: `PAYFORGE_ADMIN_EMAIL` and `PAYFORGE_ADMIN_PASSWORD` to create the first admin.
+
+Login attempts are limited: 5 wrong passwords for one email from one address, or 30 from one
+address, block further attempts for 15 minutes (HTTP 429). If the app runs behind a proxy or a
+hosting platform, also set `SERVER_FORWARD_HEADERS_STRATEGY=framework`, otherwise every visitor
+appears to come from the proxy and shares one limit. Only do this when the proxy is yours or the
+platform's, because a visitor could otherwise fake the header.
+
 ## Documents
 
 - [Requirements](docs/REQUIREMENTS.md)

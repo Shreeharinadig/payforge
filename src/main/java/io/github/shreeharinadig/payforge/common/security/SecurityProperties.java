@@ -9,9 +9,11 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  *
  * @param jwtSecret     signs the tokens. If empty, a random key is made at each start
  * @param tokenLifetime how long a token is accepted
+ * @param requireSecret if true, the app refuses to start without a jwtSecret (the prod profile)
  */
 @ConfigurationProperties("payforge.security")
 public record SecurityProperties(
         @DefaultValue("") String jwtSecret,
-        @DefaultValue("1h") Duration tokenLifetime) {
+        @DefaultValue("1h") Duration tokenLifetime,
+        @DefaultValue("false") boolean requireSecret) {
 }

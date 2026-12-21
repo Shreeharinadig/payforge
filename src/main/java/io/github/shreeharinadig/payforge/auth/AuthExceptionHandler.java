@@ -20,4 +20,11 @@ public class AuthExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(ApiResponse.failure(new ApiError("BAD_CREDENTIALS", ex.getMessage(), List.of())));
     }
+
+    @ExceptionHandler(TooManyAttemptsException.class)
+    public ResponseEntity<ApiResponse<Void>> handle(TooManyAttemptsException ex) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("Retry-After", Long.toString(ex.retryAfterSeconds()))
+                .body(ApiResponse.failure(new ApiError("TOO_MANY_ATTEMPTS", ex.getMessage(), List.of())));
+    }
 }

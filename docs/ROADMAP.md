@@ -26,3 +26,4 @@ Flyway is added early so the schema is versioned from the start.
 - [x] 6. Login with access tokens; a merchant sees only its own data (R8)
 - [x] 7. Admin accounts
 - [x] 8. Broader testing, coverage report and automatic test runs on GitHub
+- [x] 9. Login rate limit and a required signing secret (prod profile)

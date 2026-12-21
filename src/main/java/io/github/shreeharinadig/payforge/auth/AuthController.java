@@ -2,6 +2,7 @@ package io.github.shreeharinadig.payforge.auth;
 
 import io.github.shreeharinadig.payforge.merchant.dto.MerchantResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.net.URI;
 import org.springframework.http.ResponseEntity;
@@ -16,9 +17,11 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 public class AuthController {
 
     private final AuthService service;
+    private final LoginLimiter limiter;
 
-    public AuthController(AuthService service) {
+    public AuthController(AuthService service, LoginLimiter limiter) {
         this.service = service;
+        this.limiter = limiter;
     }
 
     @PostMapping("/api/v1/merchants")
@@ -31,7 +34,7 @@ public class AuthController {
     }
 
     @PostMapping("/api/v1/auth/login")
-    public TokenResponse login(@Valid @RequestBody LoginRequest request) {
-        return service.login(request);
+    public TokenResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
+        return limiter.guard("merchant", http.getRemoteAddr(), request.email(), () -> service.login(request));
     }
 }

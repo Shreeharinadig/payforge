@@ -42,6 +42,10 @@ payforge:
   admin:
     email: ${PAYFORGE_ADMIN_EMAIL:}          # both empty: no admin is created
     password: ${PAYFORGE_ADMIN_PASSWORD:}    # at least 12 characters
+  login-limit:
+    per-account: 5      # wrong passwords for one email from one address, per window
+    per-address: 30     # wrong passwords from one address, any email, per window
+    window: 15m
   security:
     jwt-secret: ${PAYFORGE_JWT_SECRET:}   # empty: a random key is made at each start
     token-lifetime: 1h

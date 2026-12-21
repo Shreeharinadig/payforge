@@ -44,13 +44,16 @@ class CallerAndKeyTest {
     @Test
     void signingKeyIsRandomWhenUnsetAndRejectedWhenTooShort() {
         SecurityConfig config = new SecurityConfig();
-        var empty = new SecurityProperties("", Duration.ofHours(1));
+        var empty = new SecurityProperties("", Duration.ofHours(1), false);
 
         assertThat(config.jwtKey(empty).getEncoded()).hasSize(32);
         assertThat(config.jwtKey(empty).getEncoded()).isNotEqualTo(config.jwtKey(empty).getEncoded());
-        assertThatThrownBy(() -> config.jwtKey(new SecurityProperties("too-short", Duration.ofHours(1))))
+        assertThatThrownBy(() -> config.jwtKey(new SecurityProperties("too-short", Duration.ofHours(1), false)))
                 .isInstanceOf(IllegalStateException.class);
-        assertThat(config.jwtKey(new SecurityProperties("x".repeat(32), Duration.ofHours(1))).getEncoded())
+        assertThatThrownBy(() -> config.jwtKey(new SecurityProperties("", Duration.ofHours(1), true)))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("PAYFORGE_JWT_SECRET");
+        assertThat(config.jwtKey(new SecurityProperties("x".repeat(32), Duration.ofHours(1), false)).getEncoded())
                 .hasSize(32);
     }
 }
