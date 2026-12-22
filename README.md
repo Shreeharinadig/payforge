@@ -5,6 +5,10 @@
 A payment gateway **simulator** built with Java 21, Spring Boot and PostgreSQL. Pretend money and
 test data only: it does not connect to real banks and is not for real payments.
 
+**[Try the live demo](https://payforge-al31.onrender.com/swagger-ui.html)** (Swagger UI). It runs on a
+free host that sleeps when idle, so the first load can take a few minutes. Anyone can register, so
+use made-up data only.
+
 Merchants register, create orders, take payments through a simulated bank, and refund them. The
 project is about the hard parts of payment software: paying an order exactly once, safe retries,
 refunds that never exceed the payment, and a ledger that cannot be edited. Each of these has a
@@ -186,7 +190,7 @@ This is a learning and portfolio project, and these are gaps I know about:
 - The login limit is kept in memory, so it resets on restart and is not shared between copies of
   the app.
 - It runs as one application, not as separate services, and has no user interface.
-- It is not deployed anywhere yet. The container runs on your own machine only.
+- The live demo is on free plans: it sleeps when idle and is slow to wake.
 
 ## Documents
 

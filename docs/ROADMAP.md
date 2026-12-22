@@ -30,4 +30,4 @@ Flyway is added early so the schema is versioned from the start.
 
 ## Stage 4 steps
 - [x] 10. App container (Dockerfile and compose service)
-- [ ] 11. Live demo on a free host
+- [x] 11. Live demo on a free host

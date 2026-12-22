@@ -41,6 +41,11 @@ claiming a different address:
 Expect `401` five times, then `429`. Seven `401`s mean the limit can be bypassed with a fake
 address.
 
+## Updating the demo
+
+A push to `master` redeploys once the GitHub checks pass. A push that changes only Markdown files
+or anything under `docs/` is skipped (`buildFilter` in `render.yaml`). Manual deploys always run.
+
 ## What to expect on the free plan
 
 - The service sleeps after 15 minutes without traffic. Waking it means starting the app again on
