@@ -1,0 +1,12 @@
+.git
+.github
+.idea
+.vscode
+target
+docs
+*.md
+CLAUDE.md
+PAYFORGE_HANDOVER.md
+.env
+*.env
+*.log

@@ -19,5 +19,31 @@ services:
       timeout: 3s
       retries: 20
 
+  # The application itself. Not started by default (the tests only need the database):
+  #   $env:PAYFORGE_JWT_SECRET = "a-secret-of-32-characters-or-more"
+  #   docker compose --profile app up -d --build --wait
+  app:
+    profiles: ["app"]
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PAYFORGE_DB_URL: jdbc:postgresql://postgres:5432/payforge
+      PAYFORGE_DB_USER: payforge
+      PAYFORGE_DB_PASSWORD: payforge_local
+      PAYFORGE_JWT_SECRET: ${PAYFORGE_JWT_SECRET:-}   # empty: the app refuses to start
+      PAYFORGE_ADMIN_EMAIL: ${PAYFORGE_ADMIN_EMAIL:-}
+      PAYFORGE_ADMIN_PASSWORD: ${PAYFORGE_ADMIN_PASSWORD:-}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /actuator/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q UP <&3'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
 volumes:
   postgres-data:

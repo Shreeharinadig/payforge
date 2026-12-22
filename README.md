@@ -147,6 +147,24 @@ Set these in the same terminal before starting the app.
 
 Tokens last one hour. Send them as `Authorization: Bearer <token>`.
 
+### Run it in a container
+
+This builds the app image and starts it with PostgreSQL. It uses the `prod` profile, so it needs a
+signing secret of 32 characters or more (the app stops with a clear message without one):
+
+```powershell
+$env:PAYFORGE_JWT_SECRET = "a-secret-of-32-characters-or-more"
+```
+
+```powershell
+docker compose --profile app up -d --build --wait
+```
+
+Then open http://localhost:8080/swagger-ui.html. Set `PAYFORGE_ADMIN_EMAIL` and
+`PAYFORGE_ADMIN_PASSWORD` first to create an admin, and `APP_PORT` to use a port other than 8080.
+Stop it with `docker compose --profile app down`. The container runs as a non-root user, and the
+tests are not run during the image build (GitHub Actions runs them).
+
 ### The `prod` profile
 
 For anything other than your own machine, start with `SPRING_PROFILES_ACTIVE=prod`. This profile
@@ -168,7 +186,7 @@ This is a learning and portfolio project, and these are gaps I know about:
 - The login limit is kept in memory, so it resets on restart and is not shared between copies of
   the app.
 - It runs as one application, not as separate services, and has no user interface.
-- It is not deployed anywhere yet.
+- It is not deployed anywhere yet. The container runs on your own machine only.
 
 ## Documents
 

@@ -27,3 +27,7 @@ Flyway is added early so the schema is versioned from the start.
 - [x] 7. Admin accounts
 - [x] 8. Broader testing, coverage report and automatic test runs on GitHub
 - [x] 9. Login rate limit and a required signing secret (prod profile)
+
+## Stage 4 steps
+- [x] 10. App container (Dockerfile and compose service)
+- [ ] 11. Live demo on a free host
