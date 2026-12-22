@@ -172,7 +172,7 @@ has no built-in defaults, so the app refuses to start unless you set `PAYFORGE_D
 `PAYFORGE_DB_USER`, `PAYFORGE_DB_PASSWORD` and `PAYFORGE_JWT_SECRET`.
 
 If the app runs behind a proxy or a hosting platform, also set
-`SERVER_FORWARD_HEADERS_STRATEGY=framework`, otherwise every visitor appears to come from the
+`SERVER_FORWARD_HEADERS_STRATEGY=native`, otherwise every visitor appears to come from the
 proxy and shares one login limit. Only do this when the proxy is yours or the platform's, because
 a visitor could otherwise fake the header.
 
@@ -192,4 +192,5 @@ This is a learning and portfolio project, and these are gaps I know about:
 
 - [Requirements](docs/REQUIREMENTS.md) and the rules R1 to R8 that the tests check
 - [Design](docs/DESIGN.md)
+- [Deploying the demo](docs/DEPLOY.md)
 - [Roadmap](docs/ROADMAP.md)

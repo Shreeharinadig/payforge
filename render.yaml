@@ -1,0 +1,29 @@
+# Render Blueprint for the live demo (free plan). The database is hosted separately.
+# Render asks for the "sync: false" values when the Blueprint is first created.
+services:
+  - type: web
+    name: payforge
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /actuator/health
+    autoDeployTrigger: checksPass     # deploy only after the GitHub checks pass
+    envVars:
+      - key: PAYFORGE_DB_URL          # jdbc:postgresql://HOST/DATABASE?sslmode=require
+        sync: false
+      - key: PAYFORGE_DB_USER
+        sync: false
+      - key: PAYFORGE_DB_PASSWORD
+        sync: false
+      - key: PAYFORGE_JWT_SECRET
+        generateValue: true
+      - key: PAYFORGE_ADMIN_EMAIL
+        sync: false
+      - key: PAYFORGE_ADMIN_PASSWORD
+        sync: false
+      - key: SERVER_FORWARD_HEADERS_STRATEGY
+        value: native       # reads the address from the trusted end of X-Forwarded-For
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=70 -XX:TieredStopAtLevel=1 -XX:+UseSerialGC   # for 0.1 CPU
+      - key: SPRING_MAIN_LAZY_INITIALIZATION
+        value: "true"

@@ -6,6 +6,12 @@ spring:
     url: ${PAYFORGE_DB_URL}
     username: ${PAYFORGE_DB_USER}
     password: ${PAYFORGE_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5     # small hosts and free databases allow few connections
+      minimum-idle: 0          # let idle connections close, so a sleeping database can stay asleep
+
+server:
+  port: ${PORT:${SERVER_PORT:8080}}   # many hosts say which port to use in PORT
 
 payforge:
   security:
