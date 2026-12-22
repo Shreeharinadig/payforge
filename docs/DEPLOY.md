@@ -43,8 +43,8 @@ address.
 
 ## Updating the demo
 
-A push to `master` redeploys once the GitHub checks pass. A push that changes only Markdown files
-or anything under `docs/` is skipped (`buildFilter` in `render.yaml`). Manual deploys always run.
+Pushing does not deploy. When the GitHub checks on `master` are green, open the service on Render and
+choose **Manual Deploy**, then **Deploy latest commit**.
 
 ## What to expect on the free plan
 

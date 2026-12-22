@@ -7,11 +7,7 @@ services:
     plan: free
     region: singapore
     healthCheckPath: /actuator/health
-    autoDeployTrigger: checksPass     # deploy only after the GitHub checks pass
-    buildFilter:                      # a push that only changes these does not rebuild the app
-      ignoredPaths:
-        - docs/**
-        - "**/*.md"
+    autoDeployTrigger: "off"          # pushes do not deploy; use Manual Deploy on Render
     envVars:
       - key: PAYFORGE_DB_URL          # jdbc:postgresql://HOST/DATABASE?sslmode=require
         sync: false
