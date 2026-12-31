@@ -10,7 +10,8 @@ import org.springframework.test.context.TestPropertySource;
 
 /** The job that asks the bank about unfinished payments. */
 @TestPropertySource(properties = {
-        "payforge.reconciliation.enabled=false", "payforge.reconciliation.batch-size=1"})
+        "payforge.reconciliation.enabled=false", "payforge.reconciliation.batch-size=1",
+        "payforge.reconciliation.max-attempts=3"})
 class ReconciliationTest extends PaymentTestSupport {
 
     @Autowired
@@ -96,6 +97,45 @@ class ReconciliationTest extends PaymentTestSupport {
         job.run();
 
         assertThat(statusOf(waiting)).isEqualTo("CAPTURED");
+    }
+
+    private void makeDue(String paymentId) {
+        jdbc.update("UPDATE payment SET next_check_at = now() - interval '1 second' WHERE id = ?::uuid",
+                paymentId);
+    }
+
+    private long secondsUntilNextCheck(String paymentId) {
+        return jdbc.queryForObject("""
+                SELECT round(extract(epoch FROM next_check_at - last_checked_at))
+                FROM payment WHERE id = ?::uuid""", Long.class, paymentId);
+    }
+
+    @Test
+    void theWaitDoublesAndTheJobGivesUpAfterTheLastAttempt() throws Exception {
+        String id = forgottenByTheBank(unknownPayment());
+        makeOld(id);
+
+        assertThat(job.run()).isEqualTo(1);
+        assertThat(secondsUntilNextCheck(id)).isEqualTo(60);
+        assertThat(job.run()).isZero(); // not due yet
+
+        makeDue(id);
+        job.run();
+        assertThat(secondsUntilNextCheck(id)).isEqualTo(120);
+        assertThat(service.record(UUID.fromString(id),
+                new BankResponse(BankResponse.Status.UNKNOWN, null)).needsReview()).isFalse();
+
+        makeDue(id);
+        job.run();
+        makeDue(id);
+        assertThat(job.run()).isZero(); // three attempts were the limit
+        var payment = service.record(UUID.fromString(id),
+                new BankResponse(BankResponse.Status.UNKNOWN, null));
+        assertThat(payment.needsReview()).isTrue();
+
+        var resolved = service.record(UUID.fromString(id),
+                new BankResponse(BankResponse.Status.DECLINED, null));
+        assertThat(resolved.needsReview()).isFalse(); // finished, so nothing left to review
     }
 
     @Test

@@ -24,21 +24,41 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID>, JpaSpec
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Payment> findWithLockById(UUID id);
 
-    /** Ids of old unfinished payments, least recently checked first. */
+    /** Ids of old unfinished payments that are due for a check, longest waiting first. */
     @Query(value = """
             SELECT id FROM payment
-            WHERE status IN ('PROCESSING', 'UNKNOWN') AND created_at < :createdBefore
-            ORDER BY last_checked_at NULLS FIRST, created_at
+            WHERE status IN ('PROCESSING', 'UNKNOWN') AND NOT needs_review
+              AND created_at < :createdBefore
+              AND (next_check_at IS NULL OR next_check_at <= :now)
+            ORDER BY next_check_at NULLS FIRST, created_at
             LIMIT :batchSize
             """, nativeQuery = true)
     List<UUID> findUnfinished(@Param("createdBefore") Instant createdBefore,
+                              @Param("now") Instant now,
                               @Param("batchSize") int batchSize);
 
-    /** A direct update: checking a payment is not a change to it. */
+    /**
+     * Notes one check of a payment that is still unfinished: the next one is due after a wait that
+     * doubles each time, and after the last attempt the payment is marked for review. A direct
+     * update, because checking a payment is not a change to it.
+     */
     @Transactional
     @Modifying
-    @Query(value = "UPDATE payment SET last_checked_at = :at WHERE id = :id", nativeQuery = true)
-    void markChecked(@Param("id") UUID id, @Param("at") Instant at);
+    @Query(value = """
+            UPDATE payment SET
+                last_checked_at = :at,
+                next_check_at = CAST(:at AS timestamptz)
+                    + LEAST(:baseSeconds * power(2, check_attempts), :maxSeconds) * interval '1 second',
+                check_attempts = check_attempts + 1,
+                needs_review = check_attempts + 1 >= :maxAttempts
+            WHERE id = :id AND status IN ('PROCESSING', 'UNKNOWN')
+            """, nativeQuery = true)
+    void markChecked(@Param("id") UUID id, @Param("at") Instant at,
+                     @Param("baseSeconds") long baseSeconds, @Param("maxSeconds") long maxSeconds,
+                     @Param("maxAttempts") int maxAttempts);
+
+    @Query(value = "SELECT needs_review FROM payment WHERE id = :id", nativeQuery = true)
+    boolean needsReview(@Param("id") UUID id);
 
     boolean existsByOrderIdAndStatusIn(UUID orderId, Collection<PaymentStatus> statuses);
 

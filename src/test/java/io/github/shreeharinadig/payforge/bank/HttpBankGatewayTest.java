@@ -47,6 +47,44 @@ class HttpBankGatewayTest {
         return charge(server.getAddress().getPort());
     }
 
+    /** Serves one status code per call, in order, then repeats the last one. */
+    private BankResponse statusAgainst(int... statuses) throws IOException {
+        server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        server.createContext("/simulated-bank/charges", exchange -> {
+            int status = statuses[Math.min(calls.getAndIncrement(), statuses.length - 1)];
+            byte[] bytes = "{\"status\":\"DECLINED\"}".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(status, status == 200 ? bytes.length : -1);
+            if (status == 200) {
+                exchange.getResponseBody().write(bytes);
+            }
+            exchange.close();
+        });
+        server.start();
+        var properties = new BankClientProperties("http",
+                "http://localhost:" + server.getAddress().getPort(),
+                Duration.ofSeconds(1), Duration.ofSeconds(1));
+        return new HttpBankGateway(properties).status(UUID.randomUUID());
+    }
+
+    @Test
+    void aStatusCheckIsRetriedAfterAServerError() throws IOException {
+        assertThat(statusAgainst(500, 500, 200).status()).isEqualTo(BankResponse.Status.DECLINED);
+        assertThat(calls).hasValue(3);
+    }
+
+    @Test
+    void aStatusCheckGivesUpAfterThreeTries() throws IOException {
+        assertThat(statusAgainst(500).status()).isEqualTo(BankResponse.Status.UNKNOWN);
+        assertThat(calls).hasValue(3);
+    }
+
+    @Test
+    void noSuchChargeIsNotRetried() throws IOException {
+        assertThat(statusAgainst(404).status()).isEqualTo(BankResponse.Status.UNKNOWN);
+        assertThat(calls).hasValue(1);
+    }
+
     private static BankResponse charge(int port) {
         var properties = new BankClientProperties("http", "http://localhost:" + port,
                 Duration.ofSeconds(1), Duration.ofMillis(300));

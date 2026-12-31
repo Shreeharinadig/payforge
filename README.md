@@ -186,9 +186,9 @@ a visitor could otherwise fake the header.
 
 This is a learning and portfolio project, and these are gaps I know about:
 
-- A job asks the bank every minute about `UNKNOWN` payments and ones stuck in `PROCESSING`. One the
-  bank has no record of is retried indefinitely, with no backoff or alert. The job runs only while
-  the app is awake.
+- A job asks the bank about `UNKNOWN` payments and ones stuck in `PROCESSING`, waiting longer after
+  each try. After 8 tries it marks the payment `needsReview` and logs a warning; nothing notifies a
+  person, and there is no screen or list for these yet. The job runs only while the app is awake.
 - The simulated bank remembers charges in memory, so after a restart it cannot answer for older
   payments and they stay `UNKNOWN`.
 - There is no logout, password reset or token refresh, and a token stays valid until it expires.

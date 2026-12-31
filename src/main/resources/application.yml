@@ -55,6 +55,8 @@ payforge:
     interval: 1m
     min-age: 1m         # leave younger payments alone
     batch-size: 50
+    max-backoff: 1h     # the wait doubles after each check, up to this
+    max-attempts: 8     # then the payment is marked needsReview
   bank-client:
     mode: in-process                # or http, to call the bank with RestClient
     base-url: http://localhost:${server.port}

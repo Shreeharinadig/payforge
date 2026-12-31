@@ -8,10 +8,11 @@ import java.util.UUID;
 
 /**
  * @param refundedMinor how much of the payment has been refunded so far
+ * @param needsReview   the bank could not be got to say what happened; a person should check
  */
 public record PaymentResponse(UUID id, UUID orderId, UUID merchantId, long amountMinor, String currency,
                               PaymentMethod method, PaymentStatus status, String bankReference,
-                              long refundedMinor, Instant createdAt) {
+                              long refundedMinor, boolean needsReview, Instant createdAt) {
 
     /**
      * Reads the order through the payment, so call it inside a transaction: with
@@ -20,6 +21,6 @@ public record PaymentResponse(UUID id, UUID orderId, UUID merchantId, long amoun
     public static PaymentResponse from(Payment payment, long refundedMinor) {
         return new PaymentResponse(payment.id(), payment.order().id(), payment.order().merchantId(),
                 payment.amountMinor(), payment.currency(), payment.method(), payment.status(),
-                payment.bankReference(), refundedMinor, payment.createdAt());
+                payment.bankReference(), refundedMinor, payment.needsReview(), payment.createdAt());
     }
 }

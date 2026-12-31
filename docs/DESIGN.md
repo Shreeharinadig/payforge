@@ -78,3 +78,7 @@ answer is saved, so ledger entries are written once. No answer leaves the paymen
 A scheduled job does the same for unfinished payments older than a minute, least recently checked
 first. The first answer, a resolve and the job all record through one locked method, so whichever
 comes second changes nothing.
+
+The wait between checks of one payment doubles (1, 2, 4 minutes, up to an hour). After 8 checks
+the payment is marked `needsReview` and left alone. Over HTTP a status check is tried three times,
+because it only reads; a charge is never retried.

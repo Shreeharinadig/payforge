@@ -49,6 +49,10 @@ public class Payment extends Auditable {
     @Column(name = "created_at", updatable = false)
     private Instant createdAt;
 
+    // Written by the reconciliation job with a direct update, so Hibernate only reads it.
+    @Column(name = "needs_review", insertable = false, updatable = false)
+    private boolean needsReview;
+
     @Version
     private Long version;
 
@@ -134,6 +138,12 @@ public class Payment extends Auditable {
 
     public String bankReference() {
         return bankReference;
+    }
+
+    /** True when the job gave up and the payment is still unfinished. */
+    public boolean needsReview() {
+        return needsReview
+                && (status == PaymentStatus.PROCESSING || status == PaymentStatus.UNKNOWN);
     }
 
     public Instant createdAt() {

@@ -31,6 +31,7 @@ Flyway is added early so the schema is versioned from the start.
 ## Stage 3 steps
 - [x] 12. Resolve an UNKNOWN payment by asking the bank
 - [x] 13. Reconciliation job for UNKNOWN and stuck payments
+- [x] 14. Backoff, an attempt limit and retried status checks
 
 ## Stage 4 steps
 - [x] 10. App container (Dockerfile and compose service)

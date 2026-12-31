@@ -1,6 +1,7 @@
 package io.github.shreeharinadig.payforge.payment;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -31,8 +32,9 @@ public class ReconciliationJob {
 
     /** One run. Returns how many payments were checked. */
     public int run() {
+        Instant now = clock.instant();
         List<UUID> due = payments.findUnfinished(
-                clock.instant().minus(properties.minAge()), properties.batchSize());
+                now.minus(properties.minAge()), now, properties.batchSize());
         for (UUID id : due) {
             try {
                 processor.askBankAbout(id);
@@ -40,9 +42,19 @@ public class ReconciliationJob {
                 // One bad payment must not stop the others.
                 log.warn("Could not reconcile payment {}", id, ex);
             } finally {
-                payments.markChecked(id, clock.instant());
+                noteCheck(id);
             }
         }
         return due.size();
+    }
+
+    private void noteCheck(UUID id) {
+        payments.markChecked(id, clock.instant(), properties.interval().toSeconds(),
+                properties.maxBackoff().toSeconds(), properties.maxAttempts());
+        if (payments.needsReview(id)) {
+            // Only an unfinished payment can be flagged, and a flagged one is not picked again.
+            log.warn("Payment {} is still unfinished after {} checks and needs a person to look at it",
+                    id, properties.maxAttempts());
+        }
     }
 }
