@@ -63,6 +63,15 @@ public class PaymentController {
         return payments.get(id);
     }
 
+    /**
+     * Asks the bank what happened to an UNKNOWN payment. Answers 200 with the payment, which stays
+     * UNKNOWN if the bank still cannot say. Any other status gives 409.
+     */
+    @PostMapping("/payments/{id}/resolve")
+    public PaymentResponse resolve(@PathVariable UUID id) {
+        return processor.resolve(id);
+    }
+
     @GetMapping("/payments")
     public PageResponse<PaymentResponse> list(
             @RequestParam(required = false) UUID orderId,

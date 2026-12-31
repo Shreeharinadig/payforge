@@ -58,8 +58,9 @@ sequenceDiagram
     A-->>C: 201 with the payment (CAPTURED, FAILED or UNKNOWN)
 ```
 
-The simulated bank is predictable, so every outcome can be tested: an amount of `99999` gets no
-answer, an amount above `10000000` is declined, and anything else is approved. Amounts are in the
+The simulated bank is predictable, so every outcome can be tested: an amount above `10000000` is
+declined; `99999` is approved and `99998` declined, but in both cases the answer is lost and the
+payment is `UNKNOWN` until you resolve it; anything else is approved. Amounts are in the
 smallest unit, so `5000` means INR 50.00.
 
 ## API at a glance
@@ -74,6 +75,7 @@ smallest unit, so `5000` means INR 50.00.
 | `POST /api/v1/orders`, `GET /api/v1/orders`, `GET /api/v1/orders/{id}` | Create, list (filter by status) or view orders | Token |
 | `POST /api/v1/orders/{id}/payments` | Pay for an order | Token |
 | `GET /api/v1/payments`, `GET /api/v1/payments/{id}` | List (filter by order and status) or view payments | Token |
+| `POST /api/v1/payments/{id}/resolve` | Ask the bank what happened to an `UNKNOWN` payment | Token |
 | `POST /api/v1/payments/{id}/refunds` | Refund part or all of a payment | Token |
 
 Every response has the same shape (`data` and `error`), lists are paged, and errors carry a stable
@@ -184,8 +186,11 @@ a visitor could otherwise fake the header.
 
 This is a learning and portfolio project, and these are gaps I know about:
 
-- A payment left `UNKNOWN` cannot yet be resolved, and if the app stops between saving a payment
-  and recording the bank's answer, it stays `PROCESSING`. Fixing this is the next stage.
+- A job asks the bank every minute about `UNKNOWN` payments and ones stuck in `PROCESSING`. One the
+  bank has no record of is retried indefinitely, with no backoff or alert. The job runs only while
+  the app is awake.
+- The simulated bank remembers charges in memory, so after a restart it cannot answer for older
+  payments and they stay `UNKNOWN`.
 - There is no logout, password reset or token refresh, and a token stays valid until it expires.
 - The login limit is kept in memory, so it resets on restart and is not shared between copies of
   the app.

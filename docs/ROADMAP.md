@@ -28,6 +28,10 @@ Flyway is added early so the schema is versioned from the start.
 - [x] 8. Broader testing, coverage report and automatic test runs on GitHub
 - [x] 9. Login rate limit and a required signing secret (prod profile)
 
+## Stage 3 steps
+- [x] 12. Resolve an UNKNOWN payment by asking the bank
+- [x] 13. Reconciliation job for UNKNOWN and stuck payments
+
 ## Stage 4 steps
 - [x] 10. App container (Dockerfile and compose service)
 - [x] 11. Live demo on a free host

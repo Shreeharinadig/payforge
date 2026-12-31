@@ -2,9 +2,12 @@ package io.github.shreeharinadig.payforge.bank;
 
 import io.github.shreeharinadig.payforge.common.api.RawResponse;
 import io.swagger.v3.oas.annotations.Hidden;
+import java.util.UUID;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,6 +35,15 @@ public class SimulatedBankController {
         BankResponse response = bank.charge(request);
         if (response.status() == BankResponse.Status.UNKNOWN) {
             return ResponseEntity.status(HttpStatus.GATEWAY_TIMEOUT).build();
+        }
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/charges/{paymentId}")
+    public ResponseEntity<BankResponse> status(@PathVariable UUID paymentId) {
+        BankResponse response = bank.status(paymentId);
+        if (response.status() == BankResponse.Status.UNKNOWN) {
+            return ResponseEntity.notFound().build(); // no record of this charge
         }
         return ResponseEntity.ok(response);
     }

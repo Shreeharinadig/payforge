@@ -86,26 +86,54 @@ public class PaymentService {
         return new Started(payment.id(), false, new BankChargeRequest(payment.id(), payment.amountMinor()));
     }
 
+    /** Before asking the bank: the payment must be the caller's and still UNKNOWN. */
+    @Transactional(readOnly = true)
+    public void requireResolvable(UUID id) {
+        PaymentResponse payment = get(id);
+        if (payment.status() != PaymentStatus.UNKNOWN) {
+            throw new InvalidStateException("Only an UNKNOWN payment can be resolved, this one is "
+                    + payment.status());
+        }
+    }
+
     /**
-     * Phase 3. Records what the bank said. An approved payment, the order becoming PAID and the
-     * ledger entries are saved in this one transaction. If the bank gave no answer the payment
-     * stays UNKNOWN (rule R7).
+     * Records what the bank said, whether it arrived at once, or later through a resolve or the
+     * reconciliation job. An approved payment, the order becoming PAID and the ledger entries are
+     * saved in this one transaction. The row is locked and its status checked, so whoever comes
+     * second changes nothing. No answer makes a PROCESSING payment UNKNOWN (rule R7).
      */
     @Transactional
-    public PaymentResponse finish(UUID paymentId, BankResponse result) {
-        Payment payment = payments.findById(paymentId)
+    public PaymentResponse record(UUID paymentId, BankResponse result) {
+        Payment payment = payments.findWithLockById(paymentId)
                 .orElseThrow(() -> new IllegalStateException("Payment " + paymentId + " disappeared"));
-        switch (result.status()) {
-            case APPROVED -> {
-                payment.markCaptured(result.reference());
-                payment.order().markPaid();
-                ledger.recordPaymentCaptured(payment.id(), payment.order().merchantId(),
-                        payment.amountMinor(), payment.currency());
+        boolean processing = payment.status() == PaymentStatus.PROCESSING;
+        if (processing || payment.status() == PaymentStatus.UNKNOWN) {
+            switch (result.status()) {
+                case APPROVED -> {
+                    if (processing) {
+                        payment.markCaptured(result.reference());
+                    } else {
+                        payment.resolveCaptured(result.reference());
+                    }
+                    payment.order().markPaid();
+                    ledger.recordPaymentCaptured(payment.id(), payment.order().merchantId(),
+                            payment.amountMinor(), payment.currency());
+                }
+                case DECLINED -> {
+                    if (processing) {
+                        payment.markFailed();
+                    } else {
+                        payment.resolveFailed();
+                    }
+                }
+                case UNKNOWN -> {
+                    if (processing) {
+                        payment.markUnknown();
+                    }
+                }
             }
-            case DECLINED -> payment.markFailed();
-            case UNKNOWN -> payment.markUnknown();
         }
-        return PaymentResponse.from(payment, 0); // nothing can be refunded before it is captured
+        return PaymentResponse.from(payment, refunds.totalRefunded(paymentId));
     }
 
     @Transactional(readOnly = true)

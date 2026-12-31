@@ -68,3 +68,13 @@ Refund progress is calculated from refund records, so several partial refunds ar
 | PostgreSQL | One database for data and, later, AI vector search | MySQL would also work for the core data |
 | Money as `long` paise | Exact arithmetic | Must convert for display |
 | Bank behind an interface | Replaceable, and failures can be simulated | One extra type |
+
+## Resolving an UNKNOWN payment
+
+`POST /payments/{id}/resolve` asks the bank for the status of the charge (a read, never a new
+charge), with no database lock held. The payment row is then locked and checked again before the
+answer is saved, so ledger entries are written once. No answer leaves the payment UNKNOWN.
+
+A scheduled job does the same for unfinished payments older than a minute, least recently checked
+first. The first answer, a resolve and the job all record through one locked method, so whichever
+comes second changes nothing.

@@ -21,8 +21,8 @@ import org.springframework.stereotype.Service;
  * It is a separate class from {@link PaymentService} because Spring starts transactions through
  * a proxy, and a method that calls another method of its own class skips the proxy.
  *
- * Known gap: if the app stops between steps 1 and 3, the payment stays PROCESSING and nothing
- * repairs it yet. That belongs to the reliability stage.
+ * If the app stops between steps 1 and 3, the payment stays PROCESSING until
+ * {@link ReconciliationJob} asks the bank about it.
  */
 @Service
 public class PaymentProcessor {
@@ -45,10 +45,30 @@ public class PaymentProcessor {
         if (started.replayed()) {
             return payments.get(started.paymentId());
         }
-        PaymentResponse result = payments.finish(started.paymentId(), askBank(started.charge()));
+        PaymentResponse result = payments.record(started.paymentId(), askBank(started.charge()));
         // Recorded after the result is committed, so a rolled back payment is not counted.
         log.info("Payment {} for order {} is {}", result.id(), orderId, result.status());
         meters.counter("payforge.payments", "status", result.status().name()).increment();
+        return result;
+    }
+
+    /** A caller asks to resolve their own UNKNOWN payment. */
+    public PaymentResponse resolve(UUID paymentId) {
+        payments.requireResolvable(paymentId);
+        return askBankAbout(paymentId);
+    }
+
+    /** Asks the bank what happened and records it. No row is locked while we wait. */
+    PaymentResponse askBankAbout(UUID paymentId) {
+        BankResponse answer;
+        try {
+            answer = bank.status(paymentId);
+        } catch (RuntimeException ex) {
+            log.warn("Status check failed for payment {}", paymentId, ex);
+            answer = new BankResponse(BankResponse.Status.UNKNOWN, null);
+        }
+        PaymentResponse result = payments.record(paymentId, answer);
+        log.info("Payment {} is {} after asking the bank", paymentId, result.status());
         return result;
     }
 

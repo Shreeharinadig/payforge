@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class SimulatedBankGatewayTest {
 
     // Small limits keep the test independent of application.yml.
-    private final BankGateway bank = new SimulatedBankGateway(new BankSimulatorProperties(1_000, 500));
+    private final BankGateway bank = new SimulatedBankGateway(new BankSimulatorProperties(1_000, 500, 499));
 
     private BankResponse charge(long amountMinor) {
         return bank.charge(new BankChargeRequest(UUID.randomUUID(), amountMinor));

@@ -83,6 +83,25 @@ public class Payment extends Auditable {
         this.status = PaymentStatus.UNKNOWN;
     }
 
+    /** The bank's answer arrived late: an UNKNOWN payment turns out to have been approved. */
+    public void resolveCaptured(String bankReference) {
+        requireUnknown();
+        this.status = PaymentStatus.CAPTURED;
+        this.bankReference = bankReference;
+    }
+
+    /** An UNKNOWN payment turns out to have been declined. */
+    public void resolveFailed() {
+        requireUnknown();
+        this.status = PaymentStatus.FAILED;
+    }
+
+    private void requireUnknown() {
+        if (status != PaymentStatus.UNKNOWN) {
+            throw new IllegalStateException("Payment " + id + " is " + status + ", not UNKNOWN");
+        }
+    }
+
     private void requireProcessing() {
         if (status != PaymentStatus.PROCESSING) {
             throw new IllegalStateException("Payment " + id + " is " + status + ", not PROCESSING");

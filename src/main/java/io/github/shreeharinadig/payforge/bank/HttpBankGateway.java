@@ -2,6 +2,7 @@ package io.github.shreeharinadig.payforge.bank;
 
 import io.github.shreeharinadig.payforge.common.web.RequestIdFilter;
 import java.net.http.HttpClient;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -59,6 +60,20 @@ public class HttpBankGateway implements BankGateway {
         } catch (RestClientException ex) {
             log.warn("No usable answer from the bank for payment {}: {}",
                     request.paymentId(), ex.getMessage());
+            return unknown();
+        }
+    }
+
+    @Override
+    public BankResponse status(UUID paymentId) {
+        try {
+            BankResponse response = client.get()
+                    .uri("/simulated-bank/charges/{paymentId}", paymentId)
+                    .retrieve()
+                    .body(BankResponse.class);
+            return response == null || response.status() == null ? unknown() : response;
+        } catch (RestClientException ex) {
+            log.warn("No usable status from the bank for payment {}: {}", paymentId, ex.getMessage());
             return unknown();
         }
     }
